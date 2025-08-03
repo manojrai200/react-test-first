@@ -26,23 +26,43 @@ function PeopleManager() {
   }, []);
 
   // TODO: Implement search filtering
-  // const filteredPeople = people.filter(person =>
-  //   some code here...
-  // );
+  const filteredPeople = people.filter(person =>
+  person.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   // Handle form submission (Add or Update)
-  const handleSubmit = () => {
-    // if (!name.trim() || !phone.trim()) {
-    //   alert('Please fill in both name and phone fields');
-    //   return;
-    // }
+  const handleSubmit = (e) => {
+      e.preventDefault()
+    
+    if (!name.trim() || !phone.trim()) {
+      alert('Please fill in both name and phone fields');
+      return;
+    }
 
     if (editingId) {
       // TODO: Update existing person
-     // code here...
+      const newList = people.map(person => {
+        if(person.id === editingId){
+          return {
+            "id": editingId,
+            "name": name,
+            "phone": phone,
+          }
+        }else {
+          return person;
+        }
+      })
+
+      setPeople(newList)
+
     } else {
       // TODO: Add new person
-      // code here...
+      const newPerson = {
+        "id": people.length + 1,
+        "name": name,
+        "phone": phone,
+      }
+      setPeople([newPerson, ...people])
     }
 
     // Clear form
@@ -51,52 +71,73 @@ function PeopleManager() {
   };
 
   // Handle edit button click
-  const handleEdit = (person) => {
+  const handleEdit = (id) => {
     // TODO: Handle edit button click
-    // code here...
+    const [person] = people.filter(person => person.id === id)
+    setName(person.name);
+    setPhone(person.phone);
+    setEditingId(id);
   };
 
   // Handle delete button click
   const handleDelete = (id) => {
     // TODO: Handle delete button click
-    // code here...
+    const newList = people.filter(person => person.id !== id)
+    setPeople(newList)
     
   };
 
   // Handle cancel edit
   const handleCancelEdit = () => {
-    // TODO: Handle cancel edit
-    // code here...
+    setName('')
+    setPhone('')
+    setEditingId(null);
+
   };
+
+  const toggleShow = () => {
+    return showList ? setShowList(false) : setShowList(true)
+  }
+  
   
   return (
     <div className={styles.container}>
       {/* Left Panel - Inputs */}
       <div className={styles.leftPanel}>
         <h2 className={styles.title}>
-          {/* TODO: Add title here : "Add/Edit Person" */}
+        {editingId ? 'Edit Person' : 'Add Person'}        
         </h2>
         
         <input
         className={styles.input}
-          // code here... to add name input
+        type='text'
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder='Enter your name'
+
         />
 
         <input
         className={styles.input}
+        value={phone}
+        type='text'
+        onChange={(e) => setPhone(e.target.value)}
+        placeholder='Enter phone number'
           // code here... to add phone input
         />
 
         <button
+        className={styles.buttonUpdate}
           // code here... to add add/update button
+        onClick={handleSubmit}
         >
-         Add or Update
+        {editingId ? 'Update' : 'Add'}
         </button>
 
         {editingId && (
           <button
             className={styles.button}
-           // code here... to add cancel button
+            onClick={handleCancelEdit}
           >
             Cancel
           </button>
@@ -110,7 +151,7 @@ function PeopleManager() {
         {/* Show/Hide Toggle Button */}
         <button
           className={styles.toggleButton}
-          // code here... to add show/hide toggle button
+          onClick={toggleShow}
         >
            {showList ? 'Hide List' : 'Show List'}
         </button>
@@ -121,6 +162,8 @@ function PeopleManager() {
             type="text"
             className={styles.searchInput}
             placeholder="Search by name..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
            // code here... to add search input
           />
 
@@ -129,7 +172,23 @@ function PeopleManager() {
         {/* People List */}
         {showList && (
           <ul className={styles.peopleList}>
-             {/* TODO: Add your list rendering logic here */}
+             {
+             /* TODO: Add your list rendering logic here */
+             filteredPeople.filter(person => person ).map(current => {
+              return(
+                <li className={styles.personItem}>
+                  <div className={styles.personInfo}>
+                    <h3>{current.name}</h3>
+                    <p>{current.phone}</p>
+                  </div>
+                  <div className={styles.personAction}>
+                      <button className={styles.editButton} onClick={() => handleEdit(current.id)} >Edit</button>
+                      <button className={styles.deleteButton} onClick={()=> handleDelete(current.id)}>Delete</button>
+                  </div>
+                </li>
+              )
+             })
+             } 
             {/* 
               Requirements:
               1. Show "No people found" message when filteredPeople is empty , use noResults class for styling
@@ -137,7 +196,9 @@ function PeopleManager() {
               3. Each person should show name and phone
               4. Add Edit and Delete buttons for each person
               5. Use the provided CSS classes for styling (personItem, personInfo, personName, personPhone, personActions, editButton, deleteButton)
-            */}
+
+            */
+            }
           </ul>
         )}
       </div>
